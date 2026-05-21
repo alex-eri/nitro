@@ -1,4 +1,4 @@
-import type { Database } from "db0";
+import type { Database, Connector } from "db0";
 import { createDatabase } from "db0";
 import { connectionConfigs } from "#nitro/virtual/database";
 
@@ -14,4 +14,11 @@ export function useDatabase(name = "default"): Database {
   return (instances[name] = createDatabase(
     connectionConfigs[name].connector(connectionConfigs[name].options || {})
   ));
+}
+
+export function mountDatabase(connector: Connector , options = {}, name = "default") {
+  if (instances[name]) {
+    throw new Error(`Database connection "${name}" already configured.`);
+  }
+  return (instances[name] = createDatabase(connector({ name, ...options })))
 }
